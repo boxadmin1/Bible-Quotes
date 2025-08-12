@@ -1,592 +1,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
+<meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Bible Quote Generator</title>
+<title>Random Bible Quotes</title>
 <style>
-  :root{--bg1:#f8fafc;--bg2:#ffffff;--muted:#6b7280;--card:#ffffff;--accent:#2563eb;--accent-dark:#1e40af}
-  html,body{height:100%;margin:0}
-  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--bg1),var(--bg2));padding:24px}
-  .card{width:100%;max-width:720px;background:var(--card);border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.08);box-sizing:border-box}
-  header{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
-  h1{font-size:1.4rem;margin:0}
-  .subtitle{color:var(--muted);font-size:.88rem}
-  .quote-area{padding:22px;border-radius:12px;border:1px solid rgba(15,23,42,0.04);background:linear-gradient(180deg,rgba(243,246,255,0.6),transparent);margin-bottom:14px}
-  .quote-text{font-size:1.15rem;line-height:1.5;margin:0 0 8px 0}
-  .quote-ref{color:var(--muted);margin:0;font-size:.92rem}
-  .controls{display:flex;gap:8px;flex-wrap:wrap}
-  button{appearance:none;border:1px solid #e6e9ef;background:#f9fafb;padding:10px 12px;border-radius:10px;font-size:.95rem;cursor:pointer;transition:all .12s}
-  button:hover{transform:translateY(-2px)}
-  .primary{background:var(--accent);color:#fff;border:none;padding:10px 14px}
-  .primary:hover{background:var(--accent-dark)}
-  .spacer{flex:1}
-  footer{margin-top:14px;color:var(--muted);font-size:.8rem}
-  @media (max-width:520px){.card{padding:18px}.quote-text{font-size:1rem}}
+  *{box-sizing:border-box;}
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    padding: 20px;
+  }
+  .container {
+    background: rgba(255 255 255 / 0.1);
+    border-radius: 16px;
+    max-width: 600px;
+    width: 100%;
+    padding: 2rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 {
+    margin: 0 0 1rem 0;
+    font-weight: 700;
+    font-size: 2rem;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .quote {
+    font-size: 1.3rem;
+    font-style: italic;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+    user-select: text;
+  }
+  .reference {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #d1c4e9;
+    margin-bottom: 2rem;
+  }
+  .buttons {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  button {
+    background: #5a43a6;
+    border: none;
+    color: white;
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.15s ease;
+    flex: 1 1 120px;
+    max-width: 160px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  button:hover {
+    background: #7e62d6;
+    transform: translateY(-2px);
+  }
+  button:active {
+    transform: translateY(0);
+  }
+  button:disabled {
+    background: #b39ddb;
+    cursor: not-allowed;
+  }
+  @media (max-width: 400px) {
+    .container {
+      padding: 1.5rem;
+    }
+    .quote {
+      font-size: 1.1rem;
+    }
+    button {
+      font-size: 0.9rem;
+      padding: 0.6rem 1rem;
+      max-width: 100%;
+    }
+  }
 </style>
 </head>
 <body>
-  <div class="card" role="region" aria-label="Bible Quote Generator">
-    <header>
-      <div>
-        <h1>Bible Quotes</h1>
-        <div class="subtitle">Powered by your quote database</div>
-      </div>
-      <div></div>
-    </header>
-
-    <div class="quote-area" id="quote-area">
-      <p class="quote-text" id="quote-text">Loading…</p>
-      <p class="quote-ref" id="quote-ref"></p>
+  <div class="container" role="region" aria-label="Random Bible Quotes">
+    <h1>Random Bible Quotes</h1>
+    <p class="quote" id="quote-text">Loading...</p>
+    <p class="reference" id="quote-ref"></p>
+    <div class="buttons">
+      <button id="prev-btn" aria-label="Previous quote">Previous</button>
+      <button id="random-btn" aria-label="Random quote">Random</button>
+      <button id="next-btn" aria-label="Next quote">Next</button>
+      <button id="copy-btn" aria-label="Copy quote to clipboard">Copy</button>
+      <button id="share-btn" aria-label="Share quote">Share</button>
     </div>
-
-    <div class="controls">
-      <button id="prev-btn">◀ Prev</button>
-      <button id="random-btn" class="primary">Random</button>
-      <button id="next-btn">Next ▶</button>
-      <div class="spacer"></div>
-      <button id="copy-btn">Copy</button>
-      <button id="share-btn">Share</button>
-    </div>
-
-    <footer id="footer"></footer>
   </div>
-
   <script>
 const quotes = [
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Cast all your care upon him; for he careth for you.", reference: "1 Pet 5:7" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Blessed are the pure in heart: for they shall see God.", reference: "Matt 5:8" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The joy of the LORD is your strength.", reference: "Neh 8:10" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "In the beginning God created the heaven and the earth.", reference: "Gen 1:1" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Thou shalt love thy neighbour as thyself.", reference: "Matt 22:39" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "The LORD is my shepherd; I shall not want.", reference: "Ps 23:1" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be still, and know that I am God.", reference: "Ps 46:10" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Let all that you do be done with love.", reference: "1 Cor 16:14" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Phil 4:4" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "The LORD is good to all: and his tender mercies are over all his works.", reference: "Ps 145:9" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Fear not: for I have redeemed thee.", reference: "Isa 43:1" },
-    { text: "If God be for us, who can be against us?", reference: "Rom 8:31" },
-    { text: "Be strong and of a good courage; be not afraid.", reference: "Josh 1:9" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Pray without ceasing.", reference: "1 Thes 5:17" },
-    { text: "I can do all things through Christ which strengtheneth me.", reference: "Phil 4:13" },
-    { text: "Draw nigh to God, and he will draw nigh to you.", reference: "James 4:8" },
-    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Ps 119:105" },
-    { text: "Trust in the LORD with all thine heart.", reference: "Prov 3:5" },
-    { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
-    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Prov 3:6" },
+  { text: "In the beginning God created the heaven and the earth.", reference: "Genesis 1:1" },
+  { text: "The LORD is my shepherd; I shall not want.", reference: "Psalm 23:1" },
+  { text: "I can do all things through Christ which strengtheneth me.", reference: "Philippians 4:13" },
+  { text: "For God so loved the world, that he gave his only begotten Son.", reference: "John 3:16" },
+  { text: "Trust in the Lord with all thine heart; and lean not unto thine own understanding.", reference: "Proverbs 3:5" },
+  { text: "Be strong and of a good courage; be not afraid.", reference: "Joshua 1:9" },
+  { text: "Pray without ceasing.", reference: "1 Thessalonians 5:17" },
+  { text: "Rejoice in the Lord always: and again I say, Rejoice.", reference: "Philippians 4:4" },
+  { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Psalm 119:105" },
+  { text: "The joy of the Lord is your strength.", reference: "Nehemiah 8:10" },
+  { text: "Cast all your care upon him; for he careth for you.", reference: "1 Peter 5:7" },
+  { text: "If God be for us, who can be against us?", reference: "Romans 8:31" },
+  { text: "Thou shalt love thy neighbour as thyself.", reference: "Matthew 22:39" },
+  { text: "Let all that you do be done with love.", reference: "1 Corinthians 16:14" },
+  { text: "Be still, and know that I am God.", reference: "Psalm 46:10" },
+  { text: "For by grace are ye saved through faith.", reference: "Ephesians 2:8" },
+  { text: "In everything give thanks.", reference: "1 Thessalonians 5:18" },
+  { text: "The Lord is my light and my salvation; whom shall I fear?", reference: "Psalm 27:1" },
+  { text: "Come unto me, all ye that labour and are heavy laden.", reference: "Matthew 11:28" },
+  { text: "Ask, and it shall be given you; seek, and ye shall find.", reference: "Matthew 7:7" },
+  { text: "For I know the plans I have for you, declares the LORD.", reference: "Jeremiah 29:11" },
+  { text: "Blessed are the meek: for they shall inherit the earth.", reference: "Matthew 5:5" },
+  { text: "Love is patient, love is kind.", reference: "1 Corinthians 13:4" },
+  { text: "And now these three remain: faith, hope and love.", reference: "1 Corinthians 13:13" },
+  { text: "The LORD is gracious, and full of compassion.", reference: "Psalm 111:4" },
+  { text: "Your word is a lamp to my feet and a light to my path.", reference: "Psalm 119:105" },
+  { text: "But they that wait upon the LORD shall renew their strength.", reference: "Isaiah 40:31" },
+  { text: "Blessed are the peacemakers: for they shall be called children of God.", reference: "Matthew 5:9" },
+  { text: "Faith is the substance of things hoped for, the evidence of things not seen.", reference: "Hebrews 11:1" },
+  { text: "Let your light so shine before men.", reference: "Matthew 5:16" },
+  { text: "Greater love hath no man than this, that a man lay down his life for his friends.", reference: "John 15:13" },
+  { text: "If we confess our sins, he is faithful and just to forgive us.", reference: "1 John 1:9" },
+  { text: "Be strong in the Lord, and in the power of his might.", reference: "Ephesians 6:10" },
+  { text: "Delight thyself also in the LORD.", reference: "Psalm 37:4" },
+  { text: "The LORD is my rock, and my fortress, and my deliverer.", reference: "Psalm 18:2" },
+  { text: "Create in me a clean heart, O God.", reference: "Psalm 51:10" },
+  { text: "Blessed are those who hunger and thirst for righteousness.", reference: "Matthew 5:6" },
+  { text: "My grace is sufficient for thee.", reference: "2 Corinthians 12:9" },
+  { text: "Peace I leave with you, my peace I give unto you.", reference: "John 14:27" },
+  { text: "Cast your burden on the LORD, and he shall sustain thee.", reference: "Psalm 55:22" },
+  { text: "Trust ye in the LORD forever.", reference: "Isaiah 26:4" },
+  { text: "Let everything that hath breath praise the LORD.", reference: "Psalm 150:6" },
+  { text: "For the wages of sin is death; but the gift of God is eternal life.", reference: "Romans 6:23" },
+  { text: "Serve the LORD with gladness.", reference: "Psalm 100:2" },
+  { text: "Blessed is the man that trusteth in the LORD.", reference: "Jeremiah 17:7" },
+  { text: "The LORD will fight for you; ye hold your peace.", reference: "Exodus 14:14" },
+  { text: "Your mercy, O LORD, is in the heavens.", reference: "Psalm 36:5" },
+  { text: "He healeth the broken in heart, and bindeth up their wounds.", reference: "Psalm 147:3" }
 ];
     let idx = 0;
     const qt = document.getElementById("quote-text");
     const qr = document.getElementById("quote-ref");
-
     function show(i) {
       const q = quotes[i];
       qt.textContent = `"${q.text}"`;
       qr.textContent = `— ${q.reference}`;
     }
-
     function rnd() {
       idx = Math.floor(Math.random() * quotes.length);
       show(idx);
     }
-
     document.getElementById("prev-btn").addEventListener("click", () => {
       idx = (idx - 1 + quotes.length) % quotes.length;
       show(idx);
     });
-
     document.getElementById("next-btn").addEventListener("click", () => {
       idx = (idx + 1) % quotes.length;
       show(idx);
     });
-
     document.getElementById("random-btn").addEventListener("click", rnd);
-
     document.getElementById("copy-btn").addEventListener("click", () => {
       const q = quotes[idx];
       navigator.clipboard.writeText(`${q.text} — ${q.reference}`);
+      alert("Quote copied to clipboard!");
     });
-
     document.getElementById("share-btn").addEventListener("click", () => {
       const q = quotes[idx];
       const s = `${q.text} — ${q.reference}`;
@@ -594,10 +191,9 @@ const quotes = [
         navigator.share({ text: s }).catch(() => {});
       } else {
         navigator.clipboard.writeText(s);
-        alert("Quote copied to clipboard");
+        alert("Quote copied to clipboard!");
       }
     });
-
     if (quotes.length > 0) {
       show(0);
     } else {
@@ -606,6 +202,8 @@ const quotes = [
       document.getElementById("random-btn").disabled = true;
       document.getElementById("prev-btn").disabled = true;
       document.getElementById("next-btn").disabled = true;
+      document.getElementById("copy-btn").disabled = true;
+      document.getElementById("share-btn").disabled = true;
     }
   </script>
 </body>
